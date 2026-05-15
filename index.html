@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin System - Gestion des Commandes</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h1>Panel Admin</h1>
+                <p>Connectez-vous pour gérer vos commandes</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Nom d'utilisateur</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" placeholder="Entrez votre nom" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="password">Mot de passe</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login">Se Connecter</button>
+            </form>
+            <div id="login-error" class="error-msg">Identifiants incorrects</div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="screen">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-small">
+                    <i class="fas fa-box-open"></i>
+                    <span>SYS-ORDRES</span>
+                </div>
+                <button id="close-sidebar" class="mobile-only-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="orders">
+                    <i class="fas fa-list-check"></i>
+                    <span>Commandes</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="add-order">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Nouvelle Commande</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="stats">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Statistiques</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="chat">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat Admin</span>
+                    <span id="chat-badge" class="badge-notify hidden"></span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="avatar" id="admin-avatar">A</div>
+                    <div class="admin-info">
+                        <span id="admin-name">Admin 1</span>
+                        <span class="role">Administrateur</span>
+                    </div>
+                </div>
+                <button id="logout-btn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="top-left">
+                    <button id="menu-toggle" class="mobile-only-btn"><i class="fas fa-bars"></i></button>
+                    <h2 id="page-title">Gestion des Commandes</h2>
+                </div>
+                <div class="top-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="order-search" placeholder="Rechercher une commande...">
+                    </div>
+                    <button class="btn-secondary" onclick="exportToCSV()" title="Exporter en CSV">
+                        <i class="fas fa-file-export"></i> Exporter
+                    </button>
+                    <button class="btn-primary" onclick="showTab('add-order')">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </header>
+
+            <!-- Orders Tab -->
+            <section id="orders-tab" class="tab-content active">
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">Tout</button>
+                    <button class="filter-btn" data-filter="pending">Non Confirmée</button>
+                    <button class="filter-btn" data-filter="confirmed">Confirmée</button>
+                </div>
+
+                <div class="orders-table-container">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Produit</th>
+                                <th>Téléphone</th>
+                                <th>Prix</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-list">
+                            <!-- Orders will be injected here -->
+                        </tbody>
+                    </table>
+                    <div id="empty-state" class="empty-state hidden">
+                        <i class="fas fa-inbox"></i>
+                        <p>Aucune commande trouvée</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Order Tab -->
+            <section id="add-order-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Nouvelle Commande</h3>
+                    <form id="order-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="client-name">Nom du Client</label>
+                                <input type="text" id="client-name" placeholder="Ex: Ahmed Ben" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-phone">Téléphone</label>
+                                <input type="tel" id="client-phone" placeholder="05XXXXXXXX" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="product-name">Produit</label>
+                                <input type="text" id="product-name" placeholder="Nom de l'article" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="order-price">Prix (DA)</label>
+                                <input type="number" id="order-price" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="order-note">Notes (Optionnel)</label>
+                                <textarea id="order-note" placeholder="Détails supplémentaires..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="reset" class="btn-secondary">Annuler</button>
+                            <button type="submit" class="btn-primary">Enregistrer la Commande</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Stats Tab -->
+            <section id="stats-tab" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon pending"><i class="fas fa-clock"></i></div>
+                        <div class="stat-details">
+                            <h4 id="stat-pending">0</h4>
+                            <span>En attente</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon confirmed"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-details">
+                            <h4 id="stat-confirmed">0</h4>
+                            <span>Confirmées</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon total"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-details">
+                            <h4 id="stat-revenue">0 DA</h4>
+                            <span>Chiffre d'Affaires</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Tab -->
+            <section id="chat-tab" class="tab-content">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <div class="chat-user-info">
+                            <div class="chat-avatar-group">
+                                <div class="avatar-small">A1</div>
+                                <div class="avatar-small">A2</div>
+                            </div>
+                            <div class="chat-status">
+                                <h4>Discussion Admin</h4>
+                                <span class="status-online"><i class="fas fa-circle"></i> En ligne</span>
+                            </div>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="chat-action-btn"><i class="fas fa-search"></i></button>
+                            <button class="chat-action-btn"><i class="fas fa-ellipsis-v"></i></button>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="chat-welcome">
+                            <div class="welcome-icon"><i class="fas fa-comments"></i></div>
+                            <h4>Chat Inter-Admins</h4>
+                            <p>Espace de communication sécurisé pour l'équipe.</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <form id="chat-form">
+                            <div class="input-wrapper-chat">
+                                <button type="button" class="attachment-btn"><i class="fas fa-plus"></i></button>
+                                <input type="text" id="chat-input" placeholder="Votre message..." autocomplete="off">
+                                <button type="button" class="emoji-btn"><i class="far fa-smile"></i></button>
+                            </div>
+                            <button type="submit" class="btn-send">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
